@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minoa's Page</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Quicksand:wght@300;400&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            position: relative;
+        }
+
+        /* Animated shimmer background */
+        .bg-layer {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -3;
+            background: linear-gradient(135deg, #f7f7f8 0%, #eeeef0 25%, #f5f5f6 50%, #eaeaec 75%, #f7f7f8 100%);
+            background-size: 400% 400%;
+            animation: shimmerBg 8s ease-in-out infinite;
+        }
+
+        @keyframes shimmerBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .shimmer-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.6) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(255,255,255,0.4) 0%, transparent 50%);
+            animation: shimmerOverlay 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes shimmerOverlay {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.8; }
+        }
+
+        /* Floating particles canvas */
+        #particlesCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glitter canvas for text click */
+        #glitterCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Main content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            z-index: 5;
+            padding: 20px;
+        }
+
+        .title-container {
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.3s ease;
+        }
+
+        .title-container.wobble {
+            animation: gentleWobble 1.2s ease-in-out;
+        }
+
+        @keyframes gentleWobble {
+            0% { transform: rotate(0deg) translateY(0); }
+            15% { transform: rotate(-1.5deg) translateY(-2px); }
+            30% { transform: rotate(1deg) translateY(1px); }
+            45% { transform: rotate(-0.8deg) translateY(-1px); }
+            60% { transform: rotate(0.5deg) translateY(0.5px); }
+            75% { transform: rotate(-0.3deg) translateY(-0.3px); }
+            100% { transform: rotate(0deg) translateY(0); }
+        }
+
+        .title {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(28px, 5vw, 52px);
+            color: #6b6b6b;
+            letter-spacing: 4px;
+            text-transform: none;
+            line-height: 1.4;
+        }
+
+        .title span {
+            font-style: italic;
+            color: #8a8a8a;
+        }
+
+        .subtitle-line {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #b0b0b0, transparent);
+            margin: 8px auto;
+        }
+
+        /* Cat container */
+        .cat-container {
+            position: relative;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: transform 0.3s ease;
+        }
+
+        .cat-container:hover {
+            transform: scale(1.03);
+        }
+
+        .cat-svg {
+            width: clamp(100px, 20vw, 160px);
+            height: auto;
+            filter: drop-shadow(0 2px 8px rgba(0,0,0,0.06));
+        }
+
+        .cat-svg .tail {
+            transform-origin: 28px 75px;
+            transition: transform 0.3s ease;
+        }
+
+        .cat-container.wag .tail {
+            animation: tailWag 1.5s ease-in-out;
+        }
+
+        @keyframes tailWag {
+            0% { transform: rotate(0deg); }
+            10% { transform: rotate(15deg); }
+            20% { transform: rotate(-12deg); }
+            30% { transform: rotate(12deg); }
+            40% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+            60% { transform: rotate(-8deg); }
+            70% { transform: rotate(8deg); }
+            80% { transform: rotate(-5deg); }
+            90% { transform: rotate(3deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Heart particles on cat click */
+        .heart-particle {
+            position: absolute;
+            pointer-events: none;
+            font-size: 14px;
+            animation: floatUp 1.5s ease-out forwards;
+            z-index: 20;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(0.5); }
+        }
+
+        /* Buttons */
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .btn {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 300;
+            font-size: clamp(12px, 1.8vw, 15px);
+            letter-spacing: 2px;
+            color: #888;
+            background: transparent;
+            border: 1px solid rgba(180, 180, 180, 0.5);
+            border-radius: 30px;
+            padding: 10px 28px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            border-color: rgba(160, 160, 160, 0.8);
+            color: #666;
+            background: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.04);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* About Me Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(240, 240, 242, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(200, 200, 200, 0.3);
+            border-radius: 20px;
+            padding: 40px 36px;
+            max-width: 520px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            transform: translateY(20px) scale(0.97);
+            transition: transform 0.5s ease;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.04);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px; right: 20px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.3s;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 300;
+        }
+
+        .modal-close:hover {
+            color: #777;
+        }
+
+        .modal-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: 24px;
+            color: #777;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .modal-divider {
+            width: 40px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #c0c0c0, transparent);
+            margin: 0 auto 20px;
+        }
+
+        .modal-text {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 300;
+            font-size: 14px;
+            line-height: 1.9;
+            color: #777;
+            letter-spacing: 0.3px;
+        }
+
+        .modal-text p {
+            margin-bottom: 14px;
+            padding-left: 8px;
+            border-left: 2px solid rgba(180, 180, 180, 0.25);
+        }
+
+        .modal-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-text .highlight {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Small decorative elements */
+        .deco-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(190, 190, 190, 0.4);
+            display: inline-block;
+            margin: 0 6px;
+        }
+
+        .deco-stars {
+            text-align: center;
+            margin: 15px 0;
+            color: #ccc;
+            font-size: 10px;
+            letter-spacing: 8px;
+        }
+
+        /* Scrollbar styling */
+        .modal-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        .modal-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .modal-content::-webkit-scrollbar-thumb {
+            background: rgba(180,180,180,0.3);
+            border-radius: 2px;
+        }
+
+        /* Small sparkle decorations around title */
+        .sparkle-deco {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(200, 200, 200, 0.6);
+            border-radius: 50%;
+            animation: sparklePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes sparklePulse {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 0.8; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-layer"></div>
+    <div class="shimmer-overlay"></div>
+    <canvas id="particlesCanvas"></canvas>
+    <canvas id="glitterCanvas"></canvas>
+
+    <div class="main-content">
+        <div class="title-container" id="titleContainer">
+            <div class="title">Welcome to <span>Minoa's</span> page</div>
+            <div class="subtitle-line"></div>
+        </div>
+
+        <div class="cat-container" id="catContainer">
+            <svg class="cat-svg" viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg">
+                <!-- Tail -->
+                <path class="tail" d="M28 78 Q10 65, 8 50 Q6 38, 15 30 Q20 25, 25 30" 
+                      fill="none" stroke="#b0b0b0" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Body -->
+                <ellipse cx="80" cy="90" rx="42" ry="28" fill="#c8c8c8" opacity="0.6"/>
+                <ellipse cx="80" cy="88" rx="38" ry="24" fill="#d4d4d6" opacity="0.7"/>
+                <!-- Head -->
+                <circle cx="115" cy="62" r="22" fill="#d0d0d2" opacity="0.75"/>
+                <circle cx="115" cy="61" r="20" fill="#d8d8da" opacity="0.8"/>
+                <!-- Left ear -->
+                <polygon points="98,46 93,24 106,40" fill="#d0d0d2" opacity="0.75"/>
+                <polygon points="100,44 96,28 107,41" fill="#e0d8d8" opacity="0.5"/>
+                <!-- Right ear -->
+                <polygon points="128,42 135,22 138,40" fill="#d0d0d2" opacity="0.75"/>
+                <polygon points="129,41 134,27 137,40" fill="#e0d8d8" opacity="0.5"/>
+                <!-- Eyes -->
+                <ellipse cx="108" cy="59" rx="3" ry="3.5" fill="#8a8a8a" opacity="0.7"/>
+                <ellipse cx="123" cy="59" rx="3" ry="3.5" fill="#8a8a8a" opacity="0.7"/>
+                <!-- Eye shine -->
+                <circle cx="109" cy="58" r="1" fill="white" opacity="0.8"/>
+                <circle cx="124" cy="58" r="1" fill="white" opacity="0.8"/>
+                <!-- Nose -->
+                <ellipse cx="115.5" cy="65" rx="2" ry="1.5" fill="#bba8a8" opacity="0.6"/>
+                <!-- Mouth -->
+                <path d="M113 67 Q115.5 70, 118 67" fill="none" stroke="#bba8a8" stroke-width="0.8" opacity="0.5"/>
+                <!-- Whiskers -->
+                <line x1="100" y1="63" x2="88" y2="60" stroke="#c0c0c0" stroke-width="0.6" opacity="0.4"/>
+                <line x1="100" y1="65" x2="87" y2="66" stroke="#c0c0c0" stroke-width="0.6" opacity="0.4"/>
+                <line x1="100" y1="67" x2="88" y2="72" stroke="#c0c0c0" stroke-width="0.6" opacity="0.4"/>
+                <line x1="131" y1="63" x2="143" y2="60" stroke="#c0c0c0" stroke-width="0.6" opacity="0.4"/>
+                <line x1="131" y1="65" x2="144" y2="66" stroke="#c0c0c0" stroke-width="0.6" opacity="0.4"/>
+                <line x1="131" y1="67" x2="143" y2="72" stroke="#c0c0c0" stroke-width="0.6" opacity="0.4"/>
+                <!-- Front paws -->
+                <ellipse cx="60" cy="112" rx="10" ry="6" fill="#d2d2d4" opacity="0.65"/>
+                <ellipse cx="100" cy="112" rx="10" ry="6" fill="#d2d2d4" opacity="0.65"/>
+                <!-- Paw details -->
+                <circle cx="56" cy="112" r="1.5" fill="#c0c0c0" opacity="0.3"/>
+                <circle cx="60" cy="113" r="1.5" fill="#c0c0c0" opacity="0.3"/>
+                <circle cx="64" cy="112" r="1.5" fill="#c0c0c0" opacity="0.3"/>
+                <circle cx="96" cy="112" r="1.5" fill="#c0c0c0" opacity="0.3"/>
+                <circle cx="100" cy="113" r="1.5" fill="#c0c0c0" opacity="0.3"/>
+                <circle cx="104" cy="112" r="1.5" fill="#c0c0c0" opacity="0.3"/>
+                <!-- Blush -->
+                <ellipse cx="104" cy="67" rx="4" ry="2.5" fill="#deb8b8" opacity="0.2"/>
+                <ellipse cx="127" cy="67" rx="4" ry="2.5" fill="#deb8b8" opacity="0.2"/>
+            </svg>
+        </div>
+
+        <div class="deco-stars">✦ &nbsp; ✦ &nbsp; ✦</div>
+
+        <div class="buttons-container">
+            <button class="btn" id="aboutBtn">About me</button>
+            <a href="https://t.me/minoamu" target="_blank" class="btn">My Channels</a>
+            <a href="https://t.me/minoarew" target="_blank" class="btn">My Reviews</a>
+        </div>
+    </div>
+
+    <!-- About Me Modal -->
+    <div class="modal-overlay" id="aboutModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">✕</button>
+            <div class="modal-title">About me</div>
+            <div class="modal-divider"></div>
+            <div class="modal-text">
+                <p>Я Миноа, откликаюсь на Мисс / Мина / Миноа или Моа, мой юз в тг <span class="highlight">@msminoa</span>. Любимые вещи рассказываю только друзьям или при вопросах. Люблю вопросы.</p>
+                <p>Я наверное творческий человек, большую часть времени я рисую из-за чего в основном продаю баннеры и аватарки. Продажей вещами из игр занимаюсь на каникулах и летом.</p>
+                <p>Я люблю новые общения, но не люблю быть психологом и грубое общение где собеседнику все равно на мои новости.</p>
+                <p>Мой шоп, инфо, переходник можете найти нажав кнопку <span class="highlight">"My Channels"</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ FLOATING PARTICLES ============
+        const pCanvas = document.getElementById('particlesCanvas');
+        const pCtx = pCanvas.getContext('2d');
+
+        function resizeParticles() {
+            pCanvas.width = window.innerWidth;
+            pCanvas.height = window.innerHeight;
+        }
+        resizeParticles();
+        window.addEventListener('resize', resizeParticles);
+
+        class Particle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * pCanvas.height;
+            }
+            reset() {
+                this.x = Math.random() * pCanvas.width;
+                this.y = pCanvas.height + 10;
+                this.size = Math.random() * 3 + 0.5;
+                this.speedY = -(Math.random() * 0.4 + 0.1);
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.4 + 0.1;
+                this.fadeSpeed = Math.random() * 0.002 + 0.001;
+                this.wobbleAmp = Math.random() * 0.5;
+                this.wobbleSpeed = Math.random() * 0.02 + 0.01;
+                this.wobbleOffset = Math.random() * Math.PI * 2;
+                this.type = Math.random() > 0.6 ? 'circle' : (Math.random() > 0.5 ? 'diamond' : 'star');
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.01;
+                // Soft colors
+                const colors = [
+                    'rgba(200,200,205,',
+                    'rgba(190,185,195,',
+                    'rgba(210,205,200,',
+                    'rgba(195,200,210,',
+                    'rgba(215,210,215,',
+                ];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update(time) {
+                this.x += this.speedX + Math.sin(time * this.wobbleSpeed + this.wobbleOffset) * this.wobbleAmp;
+                this.y += this.speedY;
+                this.rotation += this.rotSpeed;
+                this.opacity += Math.sin(time * 0.003 + this.wobbleOffset) * this.fadeSpeed;
+                this.opacity = Math.max(0.05, Math.min(0.5, this.opacity));
+                if (this.y < -10 || this.x < -10 || this.x > pCanvas.width + 10) {
+                    this.reset();
+                }
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = this.opacity;
+
+                if (this.type === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color + this.opacity + ')';
+                    ctx.fill();
+                    // Soft glow
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size * 2, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color + (this.opacity * 0.2) + ')';
+                    ctx.fill();
+                } else if (this.type === 'diamond') {
+                    const s = this.size * 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -s);
+                    ctx.lineTo(s * 0.6, 0);
+                    ctx.lineTo(0, s);
+                    ctx.lineTo(-s * 0.6, 0);
+                    ctx.closePath();
+                    ctx.fillStyle = this.color + this.opacity + ')';
+                    ctx.fill();
+                } else {
+                    // Tiny star / sparkle
+                    const s = this.size;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -s);
+                    ctx.lineTo(s * 0.3, -s * 0.3);
+                    ctx.lineTo(s, 0);
+                    ctx.lineTo(s * 0.3, s * 0.3);
+                    ctx.lineTo(0, s);
+                    ctx.lineTo(-s * 0.3, s * 0.3);
+                    ctx.lineTo(-s, 0);
+                    ctx.lineTo(-s * 0.3, -s * 0.3);
+                    ctx.closePath();
+                    ctx.fillStyle = this.color + this.opacity + ')';
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        const particles = [];
+        const particleCount = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 15000));
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        let time = 0;
+        function animateParticles() {
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            time++;
+            particles.forEach(p => {
+                p.update(time);
+                p.draw(pCtx);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ============ GLITTER EFFECT ON TITLE CLICK ============
+        const gCanvas = document.getElementById('glitterCanvas');
+        const gCtx = gCanvas.getContext('2d');
+
+        function resizeGlitter() {
+            gCanvas.width = window.innerWidth;
+            gCanvas.height = window.innerHeight;
+        }
+        resizeGlitter();
+        window.addEventListener('resize', resizeGlitter);
+
+        const glitters = [];
+
+        class Glitter {
+            constructor(x, y) {
+                this.x = x + (Math.random() - 0.5) * 120;
+                this.y = y + (Math.random() - 0.5) * 40;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = (Math.random() - 0.5) * 2;
+                this.speedY = Math.random() * 2 + 0.5;
+                this.gravity = 0.04;
+                this.opacity = 1;
+                this.decay = Math.random() * 0.015 + 0.008;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.15;
+                this.shimmer = Math.random() * Math.PI * 2;
+                const glitterColors = [
+                    '#d4d0cc', '#c8c4c0', '#ddd8d4', '#bfbbb8',
+                    '#e0dcd8', '#ccc8c4', '#d8d4d0', '#c4c0bc'
+                ];
+                this.color = glitterColors[Math.floor(Math.random() * glitterColors.length)];
+            }
+            update() {
+                this.speedY += this.gravity;
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotSpeed;
+                this.shimmer += 0.15;
+                this.opacity -= this.decay;
+            }
+            draw(ctx) {
+                if (this.opacity <= 0) return;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                const shimmerOpacity = this.opacity * (0.5 + 0.5 * Math.sin(this.shimmer));
+                ctx.globalAlpha = shimmerOpacity;
+
+                // Sparkle shape
+                const s = this.size;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.moveTo(0, -s);
+                ctx.lineTo(s * 0.25, -s * 0.25);
+                ctx.lineTo(s, 0);
+                ctx.lineTo(s * 0.25, s * 0.25);
+                ctx.lineTo(0, s);
+                ctx.lineTo(-s * 0.25, s * 0.25);
+                ctx.lineTo(-s, 0);
+                ctx.lineTo(-s * 0.25, -s * 0.25);
+                ctx.closePath();
+                ctx.fill();
+
+                // Glow
+                ctx.globalAlpha = shimmerOpacity * 0.3;
+                ctx.beginPath();
+                ctx.arc(0, 0, s * 1.5, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        function animateGlitter() {
+            gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+            for (let i = glitters.length - 1; i >= 0; i--) {
+                glitters[i].update();
+                glitters[i].draw(gCtx);
+                if (glitters[i].opacity <= 0) {
+                    glitters.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animateGlitter);
+        }
+        animateGlitter();
+
+        function spawnGlitter(x, y) {
+            for (let i = 0; i < 35; i++) {
+                glitters.push(new Glitter(x, y));
+            }
+        }
+
+        // ============ TITLE CLICK - WOBBLE + GLITTER ============
+        const titleContainer = document.getElementById('titleContainer');
+        titleContainer.addEventListener('click', (e) => {
+            titleContainer.classList.remove('wobble');
+            void titleContainer.offsetWidth; // trigger reflow
+            titleContainer.classList.add('wobble');
+
+            const rect = titleContainer.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            spawnGlitter(cx, cy);
+
+            // Additional delayed glitter bursts
+            setTimeout(() => spawnGlitter(cx - 40, cy + 5), 100);
+            setTimeout(() => spawnGlitter(cx + 40, cy + 5), 200);
+        });
+
+        titleContainer.addEventListener('animationend', () => {
+            titleContainer.classList.remove('wobble');
+        });
+
+        // ============ CAT TAIL WAG ============
+        const catContainer = document.getElementById('catContainer');
+        catContainer.addEventListener('click', (e) => {
+            catContainer.classList.remove('wag');
+            void catContainer.offsetWidth;
+            catContainer.classList.add('wag');
+
+            // Spawn tiny hearts
+            const rect = catContainer.getBoundingClientRect();
+            for (let i = 0; i < 4; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-particle';
+                heart.textContent = ['♡', '✦', '♡', '·'][i];
+                heart.style.left = (rect.left + Math.random() * rect.width) + 'px';
+                heart.style.top = (rect.top + Math.random() * rect.height * 0.5) + 'px';
+                heart.style.color = '#c0b8b8';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1500);
+            }
+        });
+
+        catContainer.addEventListener('animationend', () => {
+            catContainer.classList.remove('wag');
+        });
+
+        // ============ ABOUT ME MODAL ============
+        const aboutBtn = document.getElementById('aboutBtn');
+        const aboutModal = document.getElementById('aboutModal');
+        const modalClose = document.getElementById('modalClose');
+
+        aboutBtn.addEventListener('click', () => {
+            aboutModal.classList.add('active');
+        });
+
+        modalClose.addEventListener('click', () => {
+            aboutModal.classList.remove('active');
+        });
+
+        aboutModal.addEventListener('click', (e) => {
+            if (e.target === aboutModal) {
+                aboutModal.classList.remove('active');
+            }
+        });
+
+        // Close modal on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                aboutModal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
